@@ -1,0 +1,152 @@
+---
+title: "Lab 1"
+author: "Fany Baltodano"
+date: "2025-05-27"
+output: html_document
+---
+
+# Question 1
+
+```r
+Houses = data.frame(
+
+price = c(120, 150, 130, 160, 145, 170) , 
+sqm = c(80, 95, 85, 100, 90, 105) , 
+rooms = c(3, 4, 3, 4, 3, 5) , 
+neighborhood = c("Downtown", "North", "Downtown", "South", "North", "South") , 
+year = c(2005, 2010, 2008, 2015, 2012, 2018)
+)
+```
+
+# Question 2
+
+```r
+summary(Houses)
+```
+
+```
+##      price          sqm            rooms      neighborhood       
+##  Min.   :120.0   Min.   : 80.00   Min.   :3.000   Length:6          
+##  1st Qu.:133.8   1st Qu.: 86.25   1st Qu.:3.000   Class :character  
+##  Median :147.5   Median : 92.50   Median :3.500   Mode  :character  
+##  Mean   :145.8   Mean   : 92.50   Mean   :3.667                     
+##  3rd Qu.:157.5   3rd Qu.: 98.75   3rd Qu.:4.000                     
+##  Max.   :170.0   Max.   :105.00   Max.   :5.000                     
+##       year      
+##  Min.   :2005  
+##  1st Qu.:2008  
+##  Median :2011  
+##  Mean   :2011  
+##  3rd Qu.:2014  
+##  Max.   :2018
+```
+
+House prices range from $120,000 to $170,000, with an average price
+of $145,800.
+
+# Question 3
+
+```r
+avgPrice = mean(Houses$price)
+
+paste("The average price of the houses is:", avgPrice)
+```
+
+```
+## [1] "The average price of the houses is: 145.833333333333"
+```
+
+# Question 4
+
+```r
+median(Houses$sqm)
+```
+
+```
+## [1] 92.5
+```
+
+# Question 5
+
+```r
+sd(Houses$price)
+```
+
+```
+## [1] 18.55173
+```
+
+On average, the houses deviate by 18.5 thousand dollars from the
+mean.
+
+# Question 6
+
+```r
+table(Houses$neighborhood)
+```
+
+```
+## 
+## Downtown    North    South 
+##        2        2        2
+```
+
+# Question 7
+
+```r
+hist(Houses$price)
+```
+
+# Question 8
+
+```r
+plot(Houses$sqm, Houses$price)
+```
+
+# Question 9
+
+```r
+Houses$Condition = c("deteriorated", "deteriorated", 
+"good condition", "deteriorated", "good condition", "deteriorated")
+```
+
+# Question 10
+
+```r
+table(Houses$Condition, Houses$price)
+```
+
+```
+##                  
+##                   120 130 145 150 160 170
+##   good condition    0   1   1   0   0   0
+##   deteriorated      1   0   0   1   1   1
+```
+
+```r
+Houses[, c("Condition", "price")]
+```
+
+```
+##         Condition price
+## 1    deteriorated   120
+## 2    deteriorated   150
+## 3 good condition    130
+## 4    deteriorated   160
+## 5 good condition    145
+## 6    deteriorated   170
+```
+
+```r
+data.frame(Houses$Condition, Houses$price)
+```
+
+```
+##   Houses.Condition Houses.price
+## 1      deteriorated          120
+## 2      deteriorated          150
+## 3   good condition           130
+## 4      deteriorated          160
+## 5   good condition           145
+## 6      deteriorated          170
+```

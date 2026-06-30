@@ -1,0 +1,104 @@
+---
+title: "Lab 3"
+author: "Fany Baltodano"
+date: "2025-06-03"
+output: html_document
+---
+
+```r
+library(palmerpenguins)
+
+data = palmerpenguins:: penguins
+```
+
+# 1
+
+Penguins of three species from Antarctica
+
+# 2
+
+```r
+N = nrow(data)
+stdDev = sd(data$body_mass_g , na.rm = TRUE)
+error = 200
+z = qnorm(0.90)
+
+n0 = (z * stdDev / error )^2
+
+n = (n0*N) / (n0+ N - 1)
+
+n = ceiling(n)
+
+paste("To have a 90% confidence level and a maximum error of 200 grams, we need a sample size of", n)
+```
+
+```
+## [1] "To have a 90% confidence level and a maximum error of 200 grams, we need a sample size of 25"
+```
+
+# Simple Random Sampling
+
+```r
+library( dplyr)
+```
+
+```
+## 
+## Attaching package: 'dplyr'
+```
+
+```
+## The following objects are masked from 'package:stats':
+## 
+##     filter, lag
+```
+
+```
+## The following objects are masked from 'package:base':
+## 
+##     intersect, setdiff, setequal, union
+```
+
+```r
+set.seed(1)
+simpleSample = data %>% sample_n(n)
+```
+
+# Systematic Random Sampling
+
+```r
+K = floor(N / n)
+
+set.seed(1)
+
+start = sample(1:K , 1 )
+
+indices = seq(from = start , by = K , length.out = n )
+
+systematic = data [indices , ]
+```
+
+# 5
+
+```r
+numSpecies = length(unique(data$species) )
+
+set.seed(1)
+stratified = data %>% group_by(species)  %>% sample_n( ceiling(n/numSpecies) )
+```
+
+# 6 Convenience Sampling
+
+```r
+convenience = data[1:10,]
+```
+
+# 7 Boxplot
+
+```r
+library(ggplot2)
+
+ggplot( stratified , aes ( x = species, y = body_mass_g, fill = species)) + 
+  geom_boxplot() +
+  labs( title = "Body mass by species", y= "Weight (grams)", x= "Species")
+```

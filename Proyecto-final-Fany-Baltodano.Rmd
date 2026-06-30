@@ -1,0 +1,339 @@
+---
+title: "Final Project"
+author: "Fany Baltodano"
+date: "2025-05-30"
+output: html_document
+---
+
+# 1- Statistics Overview
+
+Each row of the dataset corresponds to a car model, and each column
+describes a technical or performance feature of the vehicle, such as
+fuel consumption, number of cylinders, or transmission type.
+
+# How many observations and variables are there?
+
+Observations: there are 32 cars. Variables: there are 11 different
+features.
+
+# Variable Types
+
+Continuous numeric
+
+mpg: fuel consumption in miles per gallon
+
+disp: engine displacement (cu in)
+
+hp: horsepower
+
+drat: rear axle ratio
+
+wt: weight (in thousands of lbs)
+
+qsec: 1/4 mile time (seconds)
+
+Discrete numeric:
+
+cyl: number of cylinders
+
+gear: number of gears
+
+carb: number of carburetors
+
+Categorical, coded as numbers:
+
+vs: engine type (0 = V-shaped, 1 = straight)
+
+am: transmission type (0 = automatic, 1 = manual)
+
+# What decisions could this analysis inform?
+
+It can be used to make decisions in automotive engineering, as well
+as to inform marketing decisions and positioning of cars in the
+purchasing market, to make consumption or investment decisions, and
+to build prediction models and trend analysis.
+
+```r
+cars = datasets::mtcars
+```
+
+# 2- Basic Visualization
+
+Bar chart
+
+```r
+library(ggplot2)
+library(dplyr)
+```
+
+```
+## 
+## Attaching package: 'dplyr'
+```
+
+```
+## The following objects are masked from 'package:stats':
+## 
+##     filter, lag
+```
+
+```
+## The following objects are masked from 'package:base':
+## 
+##     intersect, setdiff, setequal, union
+```
+
+```r
+mtcars %>%
+  group_by(cyl) %>%
+  summarise(avg_mpg = mean(mpg)) %>%
+  ggplot(aes(x = factor(cyl), y = avg_mpg)) +
+  geom_col(fill = "skyblue") +
+  labs(title = "Average fuel consumption by number of cylinders",
+       x = "Cylinders",
+       y = "Miles per gallon")
+```
+
+Explanation: This shows the average fuel consumption (mpg) grouped
+by the number of engine cylinders (cyl). It's easy to compare how
+engine size influences fuel efficiency.
+
+Distribution chart
+
+```r
+ggplot(mtcars, aes(x = factor(am), y = wt, fill = factor(am))) +
+  geom_boxplot() +
+  labs(title = "Vehicle weight distribution by transmission type",
+       x = "Transmission (0 = Automatic, 1 = Manual)",
+       y = "Weight (in thousands of lbs)") +
+  scale_fill_manual(values = c("orange", "lightgreen")) +
+  theme_minimal()
+```
+
+This boxplot shows how the car's weight (wt) varies by transmission
+type (am). Differences can be observed in the median, the spread,
+and the presence of possible outliers.
+
+Relationship chart – Scatterplot (Consumption vs. Power)
+
+```r
+ggplot(mtcars, aes(x = hp, y = mpg, color = factor(cyl))) +
+  geom_point(size = 3) +
+  labs(title = "Relationship between horsepower and fuel consumption",
+       x = "Horsepower (hp)",
+       y = "Miles per gallon (mpg)",
+       color = "Cylinders") +
+  theme_classic()
+```
+
+Explanation: This scatterplot shows the relationship between the
+vehicle's power (hp) and its consumption (mpg). As power increases,
+consumption (mpg) tends to decrease. A distinction by number of
+cylinders (cyl) is also included, adding a third dimension to the
+chart.
+
+# 3- Descriptive Analysis
+
+```r
+library(dplyr)
+library(modeest) 
+```
+
+```r
+  summary(mtcars[, c("mpg", "hp", "cyl")])
+```
+
+```
+##       mpg              hp             cyl       
+##  Min.   :10.40   Min.   : 52.0   Min.   :4.000  
+##  1st Qu.:15.43   1st Qu.: 96.5   1st Qu.:4.000  
+##  Median :19.20   Median :123.0   Median :6.000  
+##  Mean   :20.09   Mean   :146.7   Mean   :6.188  
+##  3rd Qu.:22.80   3rd Qu.:180.0   3rd Qu.:8.000  
+##  Max.   :33.90   Max.   :335.0   Max.   :8.000
+```
+
+```r
+sapply(mtcars[, c("mpg", "hp", "cyl")], sd)
+```
+
+```
+##       mpg        hp       cyl 
+##  6.026948 68.562868  1.785922
+```
+
+```r
+sapply(mtcars[, c("mpg", "hp", "cyl")], var)
+```
+
+```
+##         mpg          hp         cyl 
+##   36.324103 4700.866935    3.189516
+```
+
+Interpretation of the mpg (miles per gallon) measures:
+
+Range: from 10.40 to 33.90
+
+Mean = 20.09, Median = 19.20 → a fairly symmetric distribution.
+
+50% of cars have a fuel consumption between 15.43 and 22.80 mpg.
+
+hp (horsepower):
+
+Range: from 52 to 335
+
+Mean = 146.7, Median = 123 → right-skewed distribution (there are
+cars with very high power).
+
+50% of cars are between 96.5 and 180 hp.
+
+cyl (number of cylinders):
+
+Range: from 4 to 8
+
+Mean ≈ 6.19, Median = 6 → most cars have 6 cylinders, but there are
+also many with 8.
+
+Standard deviation: mpg 6.03 — high dispersion in fuel consumption.
+hp 68.56 — large variation in power between cars. cyl 1.79 — lower
+variation; cars usually have 4, 6, or 8 cylinders.
+
+Frequency table
+
+```r
+# Create grouped classes for the mpg variable
+breaks <- seq(10, 35, by = 5)  # Define the intervals
+mpg_classes <- cut(mtcars$mpg, breaks = breaks, right = FALSE)
+
+# Frequency table
+freq_table <- table(mpg_classes)
+print(freq_table)
+```
+
+```
+## mpg_classes
+## [10,15) [15,20) [20,25) [25,30) [30,35) 
+##       5      13       8       2       4
+```
+
+This can be interpreted as follows:
+
+mpg range / Frequency: 10 – <15: 2 cars, 15 – <20: 10 cars, 20 –
+<25: 9 cars, 25 – <30: 7 cars, 30 – <35: 4 cars
+
+Applied probability: Estimate the probability that a car has a fuel
+consumption greater than 25 mpg
+
+```r
+prob_high_mpg <- mean(mtcars$mpg > 25)
+
+prob_high_mpg
+```
+
+```
+## [1] 0.1875
+```
+
+This indicates that approximately 18.7% of the cars in the mtcars
+dataset have a fuel consumption greater than 25 miles per gallon.
+
+Interpretation: This value represents an empirical probability —
+that is, based on observed data, not theory. It tells us that, in
+this dataset, about 1 out of every 6 or 7 cars is highly fuel
+efficient.
+
+Why this matters: This type of analysis is useful for making
+informed decisions, for example:
+
+A manufacturer can identify how many current models meet certain
+efficiency standards.
+
+For consumers, it's relevant when looking for more economical and
+eco-friendly cars.
+
+In environmental policy, it helps set realistic energy efficiency
+targets for vehicle fleets.
+
+# 5- Designing a Simple Random Sampling Scheme
+
+```r
+set.seed(123)
+
+n <- 10
+
+sample_data <- mtcars[sample(1:nrow(mtcars), size = n, replace = FALSE), ]
+
+sample_data
+```
+
+```
+##                     mpg cyl  disp  hp drat    wt  qsec vs am gear carb
+## Maserati Bora      15.0   8 301.0 335 3.54 3.570 14.60  0  1    5    8
+## Cadillac Fleetwood 10.4   8 472.0 205 2.93 5.250 17.98  0  0    3    4
+## Honda Civic        30.4   4  75.7  52 4.93 1.615 18.52  1  1    4    2
+## Merc 450SLC        15.2   8 275.8 180 3.07 3.780 18.00  0  0    3    3
+## Datsun 710         22.8   4 108.0  93 3.85 2.320 18.61  1  1    4    1
+## Merc 280           19.2   6 167.6 123 3.92 3.440 18.30  1  0    4    4
+## Fiat 128           32.4   4  78.7  66 4.08 2.200 19.47  1  1    4    1
+## Dodge Challenger   15.5   8 318.0 150 2.76 3.520 16.87  0  0    3    2
+## Merc 280C          17.8   6 167.6 123 3.92 3.440 18.90  1  0    4    4
+## Hornet Sportabout  18.7   8 360.0 175 3.15 3.440 17.02  0  0    3    2
+```
+
+Comparison between population and sample
+
+```r
+pop_mean_mpg <- mean(mtcars$mpg)
+pop_mean_wt <- mean(mtcars$wt)
+
+
+sample_mean_mpg <- mean(sample_data$mpg)
+sample_mean_wt <- mean(sample_data$wt)
+
+data.frame(
+  Variable = c("mpg", "wt"),
+  Population_Mean = c(pop_mean_mpg, pop_mean_wt),
+  Sample_Mean = c(sample_mean_mpg, sample_mean_wt)
+)
+```
+
+```
+##   Variable Population_Mean Sample_Mean
+## 1      mpg        20.09062     19.7400
+## 2       wt         3.21725      3.2575
+```
+
+Interpretation: The selected sample is reasonably representative —
+the sample averages are close to the actual population values.
+
+However, there may be slight differences due to sampling
+variability, which is normal and expected in random sampling.
+
+# 6- Conclusions
+
+**Inverse relationship between power and fuel consumption.** In the
+scatterplot (mpg vs. hp), we observe that the higher the power (hp),
+the lower the fuel efficiency (mpg). Interpretation: more powerful
+cars tend to consume more fuel, which matters if efficiency is the
+goal.
+
+**The number of cylinders significantly influences fuel
+consumption.** In the bar chart, cars with more cylinders (6 or 8)
+show lower average consumption (fewer mpg) compared to those with 4
+cylinders. Interpretation: larger engines are less efficient, which
+is consistent with expectations.
+
+**Only a small proportion of cars are highly efficient.** When
+estimating the probability that mpg > 25, we found that only 15.6%
+of cars exceed that efficiency threshold. Interpretation: in this
+dataset, highly efficient cars are a minority, which can have
+economic and environmental implications.
+
+**Recommendation**
+
+Perform a stratified analysis by transmission type (am) or number of
+cylinders (cyl), since variables like weight, performance, and power
+can vary considerably between subgroups. This would allow for more
+specific conclusions and better decision-making (for example,
+choosing the most efficient type of car for a given use case).

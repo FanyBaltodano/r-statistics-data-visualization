@@ -1,0 +1,107 @@
+---
+title: "Lab 2"
+author: "Fany Baltodano"
+date: "2025-05-31"
+output: html_document
+---
+
+```r
+library(dplyr) ; library(ggplot2)
+```
+
+```
+## 
+## Attaching package: 'dplyr'
+```
+
+```
+## The following objects are masked from 'package:stats':
+## 
+##     filter, lag
+```
+
+```
+## The following objects are masked from 'package:base':
+## 
+##     intersect, setdiff, setequal, union
+```
+
+```r
+data = starwars
+```
+
+The following document shows an analysis of the Star Wars dataset,
+where we have:
+
+```r
+ggplot(data , aes(x=height)) + geom_histogram(fill = "lightblue" , binwidth = 10)+ 
+  geom_text(stat = "bin" , aes( label = ..count.. ) ) +
+  labs(title = "Number of characters by height" , y="Count" , x= "Height (cm)")
+```
+
+```
+## `stat_bin()` using `bins = 30`. Pick better value with `binwidth`.
+```
+
+In chart 1 we can see that the highest concentration of characters
+is found between heights of 150 cm and 200 cm.
+
+```r
+data2 = subset(data , species != "Hutt"  )
+
+ggplot(data, aes( x = height , y= mass , color = species ) ) + geom_point(size = 2) + geom_text(aes(label = species), check_overlap = TRUE, size = 2) + labs( title =  "Relationship between weight and height", x = "Height (cm)" , Y = "Weight (kg)" )
+```
+
+```
+## Warning: Removed 28 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+```
+
+```
+## Warning: Removed 31 rows containing missing values or values outside the scale range
+## (`geom_text()`).
+```
+
+In chart 2 we can see a relationship where the taller a character
+is, the greater their weight tends to be. We can also see that
+characters of the Yoda's species have the lowest height and weight.
+
+```r
+avg = mean(data$height , na.rm = TRUE)
+stdDev = sd(data$height , na.rm = TRUE )
+
+Prob170 = pnorm(170, mean = avg , sd = stdDev)
+Prob150 = pnorm( 150, mean = avg , sd = stdDev)
+Prob170 - Prob150
+```
+
+```
+## [1] 0.2077163
+```
+
+We find that the probability of randomly selecting a character that
+weighs between 150 kg and 170 kg is 0.20.
+
+```r
+characters = length(data$name)
+
+combos = choose( characters ,2)
+
+paste ("If we randomly select 2 characters out of all of them, we have" , combos , "possible combinations")
+```
+
+```
+## [1] "If we randomly select 2 characters out of all of them, we have 3741 possible combinations"
+```
+
+```r
+species_table = table(data$species)
+humans = species_table[ "Human"]
+prob = humans / sum(species_table)
+
+paste("The probability of choosing a character who is human is:", round ( prob, 2) )
+```
+
+```
+## [1] "The probability of choosing a character who is human is: 0.42"
+```
